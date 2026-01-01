@@ -5,10 +5,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
     BinarySensorEntity,
-    BinarySensorEntityDescription,
 )
+from homeassistant.util.dt import now
 
 from .entity import StroumMonitorEntity
 
@@ -16,16 +15,11 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-    from .coordinator import StroumMonitorDataUpdateCoordinator
-    from .data import StroumMonitorConfigEntry
+    from custom_components.stroummonitor.coordinator import (
+        StroumMonitorDataUpdateCoordinator,
+    )
 
-ENTITY_DESCRIPTIONS = (
-    BinarySensorEntityDescription(
-        key="stroummonitor",
-        name="Integration StroumMonitor Binary Sensor",
-        device_class=BinarySensorDeviceClass.CONNECTIVITY,
-    ),
-)
+    from .data import StroumMonitorConfigEntry
 
 
 async def async_setup_entry(
@@ -34,28 +28,41 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the binary_sensor platform."""
-    async_add_entities(
-        StroumMonitorBinarySensor(
+    sensors = [
+        StroumMonitorPeakBinarySensor(
             coordinator=entry.runtime_data.coordinator,
-            entity_description=entity_description,
         )
-        for entity_description in ENTITY_DESCRIPTIONS
-    )
+    ]
+    async_add_entities(sensors)
 
 
-class StroumMonitorBinarySensor(StroumMonitorEntity, BinarySensorEntity):
-    """StroumMonitor binary_sensor class."""
+class StroumMonitorPeakBinarySensor(StroumMonitorEntity, BinarySensorEntity):
+    """StroumMonitor Peak Binary Sensor class."""
 
-    def __init__(
-        self,
-        coordinator: StroumMonitorDataUpdateCoordinator,
-        entity_description: BinarySensorEntityDescription,
-    ) -> None:
-        """Initialize the binary_sensor class."""
+    _attr_name = "Peak Hour"
+
+    def __init__(self, coordinator: StroumMonitorDataUpdateCoordinator) -> None:
         super().__init__(coordinator)
-        self.entity_description = entity_description
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_peak_hour"
 
     @property
     def is_on(self) -> bool:
-        """Return true if the binary_sensor is on."""
-        return self.coordinator.data.get("title", "") == "foo"
+        """Return true if the sensor is on."""
+        data = self.coordinator.data.get("entities")[0].get("rel")[0] or {}
+
+        if not data:
+            return False
+
+        hour = now().astimezone().hour + 1
+        slot = f"p{hour:02d}00"
+        return data.get(slot) == 1
+
+    @property
+    def icon(self) -> str:
+        """Return the icon for the sensor."""
+        return "mdi:clock-alert" if self.is_on else "mdi:clock-outline"
+
+    @property
+    def device_class(self) -> str | None:
+        """Return the device class for the sensor."""
+        return None
