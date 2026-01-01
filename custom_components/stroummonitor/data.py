@@ -1,4 +1,4 @@
-"""Custom types for integration_blueprint."""
+"""Custom types for StroumMonitor."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.loader import Integration
 
-    from .api import IntegrationBlueprintApiClient
+    from .api import StroumMonitorApiClient
     from .coordinator import BlueprintDataUpdateCoordinator
 
 
-type IntegrationBlueprintConfigEntry = ConfigEntry[IntegrationBlueprintData]
+type StroumMonitorConfigEntry = ConfigEntry[StroumMonitorData]
 
 
 @dataclass
-class IntegrationBlueprintData:
+class StroumMonitorData:
     """Data for the Blueprint integration."""
 
-    client: IntegrationBlueprintApiClient
+    client: StroumMonitorApiClient
     coordinator: BlueprintDataUpdateCoordinator
     integration: Integration
