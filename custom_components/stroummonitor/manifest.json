@@ -1,12 +1,12 @@
 {
-  "domain": "integration_blueprint",
-  "name": "Integration blueprint",
+  "domain": "stroummonitor",
+  "name": "StroumMonitor",
   "codeowners": [
-    "@ludeeus"
+    "@DireDireCrocs"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/ludeeus/integration_blueprint",
+  "documentation": "https://github.com/DireDireCrocs/StroumMonitor",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/ludeeus/integration_blueprint/issues",
+  "issue_tracker": "https://github.com/DireDireCrocs/StroumMonitor/issues",
   "version": "0.1.0"
 }
