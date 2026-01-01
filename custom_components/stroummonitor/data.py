@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from homeassistant.loader import Integration
 
     from .api import StroumMonitorApiClient
-    from .coordinator import BlueprintDataUpdateCoordinator
+    from .coordinator import StroumMonitorDataUpdateCoordinator
 
 
 type StroumMonitorConfigEntry = ConfigEntry[StroumMonitorData]
@@ -18,8 +18,8 @@ type StroumMonitorConfigEntry = ConfigEntry[StroumMonitorData]
 
 @dataclass
 class StroumMonitorData:
-    """Data for the Blueprint integration."""
+    """Data for the StroumMonitor integration."""
 
     client: StroumMonitorApiClient
-    coordinator: BlueprintDataUpdateCoordinator
+    coordinator: StroumMonitorDataUpdateCoordinator
     integration: Integration
